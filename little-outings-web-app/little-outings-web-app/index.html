@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Outings</title>
+<meta name="claude:search" content="A mood-based outing picker for parents of children aged 2 to 10 that works in any town. Tap a mood, choose genres, a budget, time, distance and indoors or outdoors, and get real places sorted by how near they are, each with a typical family cost and directions. Also keeps a saved list and tracks a monthly fun budget. Colourful mood tiles with drawn faces. Also known as a kids activity finder or family day out planner.">
+<meta name="description" content="Pick your children's mood and get places to go near you that fit their age and your budget.">
+<meta name="theme-color" content="#FFC93C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: a pocket outing picker. Eight big coloured mood tiles are the loud part; everything else is quiet paper, ink and thin lines. One column, thumb-sized controls. */
+:root{--paper:#F1F5EE;--card:#FFFFFF;--ink:#16302B;--muted:#54706A;--line:#CFDAD2;--sun:#FFC93C;--coral:#D9432D;--teal:#1F7A66;--tile-ink:#16302B;
+--display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#10211E;--card:#183029;--ink:#EAF2EC;--muted:#9DB5AD;--line:#2C4A42;--coral:#FF7A63;--teal:#5FD0B4}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#10211E;--card:#183029;--ink:#EAF2EC;--muted:#9DB5AD;--line:#2C4A42;--coral:#FF7A63;--teal:#5FD0B4}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body);-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:0 auto;padding:20px 16px 64px;display:flex;flex-direction:column;gap:28px}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.1}
+h2{font-size:1.35rem;font-weight:800}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hint{color:var(--muted);font-size:.9rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.92rem;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.logo{width:52px;height:60px;flex:none}
+.hero{display:block;width:100%;height:auto;border-radius:18px;border:1.5px solid var(--line)}
+.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lab,.chip,.tag,h2{display:inline-flex;align-items:center;gap:6px}
+h2 .ico{width:22px;height:22px;color:var(--teal)}
+.tag .ico{width:14px;height:14px}
+.brand h1{font-size:clamp(2.2rem,9.5vw,3.6rem);font-weight:800;letter-spacing:-.03em}
+.brand h1 span{color:var(--coral)}
+.brand p{font-weight:600;color:var(--muted)}
+.about{max-width:60ch;font-size:1.05rem}
+.today{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field.wide{grid-column:1/-1}
+.field .lab{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.today .chip{background:var(--paper)}
+.today .chip[aria-pressed="true"]{background:var(--ink)}
+.townrow{display:flex;gap:8px}
+.townrow input{flex:1;min-width:0;border:1.5px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+select{font:inherit;color:inherit;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;min-height:40px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:1.1rem}
+.step output{font-family:var(--display);font-weight:800;font-size:1.4rem;min-width:1.2em;text-align:center;font-variant-numeric:tabular-nums}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;font-weight:700;text-decoration:none;color:var(--ink)}
+.btn.go{background:var(--sun);color:var(--tile-ink);border-color:var(--tile-ink)}
+.btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 54C10 36 4 30 4 22a20 20 0 1 1 40 0c0 8-6 14-20 32z" fill="#FFC93C" stroke="#16302B" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="20" r="2.6" fill="#16302B"/><circle cx="31" cy="20" r="2.6" fill="#16302B"/><path d="M15 26q9 9 18 0" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Little Outings<span>!</span></h1>
+    <p>Pick the mood. Get somewhere to go.</p>
+  </div>
+  <svg class="hero" viewBox="0 0 760 250" role="img" aria-label="Rolling hills with a winding path, three smiling map pins, a kite and a sun"><rect width="760" height="250" fill="#BFE3F5"/><circle cx="655" cy="62" r="36" fill="#FFC93C" stroke="#16302B" stroke-width="3"/><g fill="#fff"><ellipse cx="150" cy="52" rx="46" ry="15"/><ellipse cx="184" cy="40" rx="30" ry="14"/><ellipse cx="470" cy="78" rx="40" ry="12"/><ellipse cx="496" cy="68" rx="24" ry="11"/></g><path d="M-10 250V150C90 95 190 95 300 140s230 40 330 5 110-25 140-15v160z" fill="#8FDDBE" stroke="#16302B" stroke-width="3"/><path d="M-10 250v-55c120-40 240-30 360 0s260 25 420-25v80z" fill="#5FC79E" stroke="#16302B" stroke-width="3"/><path d="M40 250c40-60 150-30 220-45s90-60 180-55 120 40 200 20 90-40 130-45" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 16"/><g transform="translate(96 176) scale(1)"><path d="M0 0v-22" stroke="#16302B" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-34" r="17" fill="#2F9E7A" stroke="#16302B" stroke-width="3"/></g><g transform="translate(560 150) scale(0.8)"><path d="M0 0v-22" stroke="#16302B" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-34" r="17" fill="#2F9E7A" stroke="#16302B" stroke-width="3"/></g><g transform="translate(706 196) scale(1.1)"><path d="M0 0v-22" stroke="#16302B" stroke-width="4" stroke-linecap="round"/><circle cx="0" cy="-34" r="17" fill="#2F9E7A" stroke="#16302B" stroke-width="3"/></g><g transform="translate(360 40) rotate(12)"><path d="M0-26l18 26-18 34-18-34z" fill="#F0563F" stroke="#16302B" stroke-width="3" stroke-linejoin="round"/><path d="M0 34c-8 22 10 30-2 52s8 34-4 52" fill="none" stroke="#16302B" stroke-width="2.5" stroke-linecap="round"/></g><g transform="translate(262 204)"><path d="M0 0C-14-18-20-28-20-38a20 20 0 1 1 40 0c0 10-6 20-20 38z" fill="#FFC93C" stroke="#16302B" stroke-width="3" stroke-linejoin="round"/><circle cx="-7" cy="-41" r="2.6" fill="#16302B"/><circle cx="7" cy="-41" r="2.6" fill="#16302B"/><path d="M-8-34q8 8 16 0" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(440 150)"><path d="M0 0C-14-18-20-28-20-38a20 20 0 1 1 40 0c0 10-6 20-20 38z" fill="#F7A8D0" stroke="#16302B" stroke-width="3" stroke-linejoin="round"/><circle cx="-7" cy="-41" r="2.6" fill="#16302B"/><circle cx="7" cy="-41" r="2.6" fill="#16302B"/><path d="M-7-33q7 6 14 0" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(640 170)"><path d="M0 0C-14-18-20-28-20-38a20 20 0 1 1 40 0c0 10-6 20-20 38z" fill="#FFA25C" stroke="#16302B" stroke-width="3" stroke-linejoin="round"/><circle cx="-7" cy="-41" r="2.6" fill="#16302B"/><circle cx="7" cy="-41" r="2.6" fill="#16302B"/><path d="M-8-34h16q-8 9-16 0z" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round"/></g></svg>
+  <p class="about">Little Outings helps parents of children aged 2 to 10 decide what to do today, wherever you are. Tap the mood your children are in, set your budget, and get real places near you, each with a typical cost and directions.</p>
+  <div class="today">
+    <div class="field wide">
+      <span class="lab" data-ico="pin">Where are you today?</span>
+      <div class="acts"><button type="button" class="btn go" id="gpsBtn" aria-pressed="false">Use my location</button><button type="button" class="btn" id="installBtn" hidden>Add to home screen</button></div>
+      <div class="townrow"><label for="town" class="sr">Town or city</label><input type="text" id="town" autocomplete="off" placeholder="Or type any town or city"><button type="button" class="btn" id="townGo">Go</button></div>
+      <p class="hint" id="gpsMsg" aria-live="polite"></p>
+      <span class="lab">Quick picks in Cyprus</span>
+      <div class="chips" id="bases"></div>
+    </div>
+    <div class="field wide">
+      <span class="lab" data-ico="route">How far will you go?</span>
+      <div class="chips" id="radius">
+        <button type="button" class="chip" data-r="5">5 km</button>
+        <button type="button" class="chip" data-r="15">15 km</button>
+        <button type="button" class="chip" data-r="40">40 km</button>
+        <button type="button" class="chip" data-r="100">100 km</button>
+      </div>
+      <p class="hint" id="liveMsg" aria-live="polite"></p>
+    </div>
+    <div class="field">
+      <span class="lab" data-ico="people">Adults</span>
+      <div class="step"><button type="button" id="adultsMinus" aria-label="One adult fewer">−</button><output id="adultsOut">2</output><button type="button" id="adultsPlus" aria-label="One adult more">+</button></div>
+    </div>
+    <div class="field">
+      <span class="lab" data-ico="child">Children</span>
+      <div class="step"><button type="button" id="kidsMinus" aria-label="One child fewer">−</button><output id="kidsOut">1</output><button type="button" id="kidsPlus" aria-label="One child more">+</button></div>
+    </div>
+    <div class="field wide">
+      <span class="lab" data-ico="cake">Ages coming along</span>
+      <div class="chips" id="ages">
+        <button type="button" class="chip" data-age="a">2 to 3</button>
+        <button type="button" class="chip" data-age="b">4 to 6</button>
+        <button type="button" class="chip" data-age="c">7 to 10</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:560px){.moods{grid-template-columns:repeat(2,1fr)}}
+.mood{border:2.5px solid transparent;border-radius:20px;padding:14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;color:var(--tile-ink);font-family:var(--display);font-weight:800;font-size:1.05rem;line-height:1.1;text-align:left;min-height:112px;transition:transform .15s ease}
+.mood svg{width:46px;height:46px}
+.mood[aria-pressed="true"]{border-color:var(--ink);transform:rotate(-2deg) scale(1.03);box-shadow:4px 4px 0 var(--ink)}
+.headrow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.link{background:none;border:0;padding:6px 0;font-weight:700;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+</style>
+<section aria-labelledby="moodH">
+  <div class="headrow"><h2 id="moodH" data-ico="smile">What's the mood?</h2><button type="button" class="link" id="surprise">Surprise us</button></div>
+  <div class="moods" id="moods"></div>
+</section>
+
+<style>
+.filters{display:flex;flex-direction:column;gap:16px}
+.frow{display:flex;flex-direction:column;gap:8px}
+.frow .lab{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+</style>
+<section class="filters" aria-label="Filters">
+  <div class="frow"><span class="lab" data-ico="tag">Genre (none picked means all)</span><div class="chips" id="genres"></div></div>
+  <div class="frow"><span class="lab" data-ico="coin">Budget for the whole family</span>
+    <div class="chips" id="budget">
+      <button type="button" class="chip" data-b="0">Free</button>
+      <button type="button" class="chip" data-b="10">Up to €10</button>
+      <button type="button" class="chip" data-b="25">Up to €25</button>
+      <button type="button" class="chip" data-b="50">Up to €50</button>
+      <button type="button" class="chip" data-b="999">Any</button>
+      <label for="cur" class="sr">Currency</label><select id="cur"><option>€</option><option>£</option><option>$</option></select>
+    </div></div>
+  <div class="frow"><span class="lab" data-ico="clock">Time you have</span>
+    <div class="chips" id="time">
+      <button type="button" class="chip" data-t="60">Under an hour</button>
+      <button type="button" class="chip" data-t="120">Up to 2 hours</button>
+      <button type="button" class="chip" data-t="0">Half a day</button>
+    </div></div>
+  <div class="frow"><span class="lab" data-ico="sun">Weather</span>
+    <div class="chips" id="setting">
+      <button type="button" class="chip" data-s="any">Either</button>
+      <button type="button" class="chip" data-s="in">Rain or heat, stay indoors</button>
+      <button type="button" class="chip" data-s="out">Nice out, go outdoors</button>
+    </div></div>
+</section>
+
+<style>
+.ideas{display:flex;flex-direction:column;gap:12px}
+.idea{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px;border-left:8px solid var(--mc,var(--sun))}
+.idea h3{font-size:1.3rem;font-weight:800}
+.where{font-weight:600;color:var(--teal);font-size:.92rem;margin-top:-6px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.tag{font-size:.78rem;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.tag.ok{border-color:var(--teal);color:var(--teal)}
+.price{margin-left:auto;font-family:var(--display);font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.price.free{color:var(--teal)}
+.facts{color:var(--muted);font-size:.92rem}
+.facts b{color:var(--ink);font-weight:600}
+.empty{border:1.5px dashed var(--line);border-radius:18px;padding:16px;color:var(--muted)}
+</style>
+<section aria-labelledby="ideasH">
+  <div class="headrow"><h2 id="ideasH">Ideas for today</h2><button type="button" class="link" id="shuffle">Show three more</button></div>
+  <div class="ideas" id="ideas"></div>
+  <p class="hint" style="margin-top:10px">Prices marked “about” or “typically” are estimates for your group, not the venue's own price. Distances are straight-line. Check opening times before you set off.</p>
+</section>
+
+<style>
+.live{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.ev{border-top:1.5px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+.ev h3{font-size:1.1rem;font-weight:800}
+.ev a,.src a{color:var(--teal);font-weight:600;overflow-wrap:anywhere}
+.src{font-size:.85rem;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+</style>
+<section class="live" aria-labelledby="liveH">
+  <h2 id="liveH" data-ico="calendar">What's on this week</h2>
+  <p class="hint">One-off events change daily, so look them up fresh for your town.</p>
+  <div class="acts">
+    <button type="button" class="btn go" id="liveBtn" hidden>Find events near me</button>
+    <a class="btn" id="liveLink" target="_blank" rel="noopener" href="https://www.google.com/search?q=family+events+this+week+Cyprus">Search this week's family events</a>
+  </div>
+  <div id="liveOut" aria-live="polite"></div>
+</section>
+
+<style>
+.purse{display:flex;flex-direction:column;gap:10px}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--teal);border-radius:999px;width:0}
+.bar i.over{background:var(--coral)}
+.purse-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.purse-row input{width:110px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 10px;min-height:44px}
+.saved{display:flex;flex-direction:column;gap:8px}
+.srow{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}
+.srow span{font-weight:600}
+.srow small{color:var(--muted);font-weight:400}
+footer{border-top:1.5px solid var(--line);padding-top:16px;color:var(--muted);font-size:.85rem;display:flex;flex-direction:column;gap:6px}
+</style>
+<section class="purse" aria-labelledby="purseH">
+  <h2 id="purseH" data-ico="coin">Fun budget this month</h2>
+  <div class="purse-row"><label for="month" class="hint" id="monthLab">Monthly limit in €</label><input type="number" id="month" min="0" step="10" inputmode="numeric"></div>
+  <div class="bar" aria-hidden="true"><i id="barFill"></i></div>
+  <p id="purseText" class="hint"></p>
+</section>
+
+<section aria-labelledby="savedH">
+  <div class="headrow"><h2 id="savedH" data-ico="heart">Saved for later</h2></div>
+  <div class="saved" id="saved"></div>
+</section>
+
+<footer>
+  <p style="display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;color:var(--ink);font-size:1rem"><svg style="width:22px;height:26px" viewBox="0 0 48 56" aria-hidden="true"><path d="M24 54C10 36 4 30 4 22a20 20 0 1 1 40 0c0 8-6 14-20 32z" fill="#FFC93C" stroke="#16302B" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="20" r="2.6" fill="#16302B"/><circle cx="31" cy="20" r="2.6" fill="#16302B"/><path d="M15 26q9 9 18 0" fill="none" stroke="#16302B" stroke-width="3" stroke-linecap="round"/></svg>Little Outings</p>
+  <p><span id="count"></span> hand-picked places in Cyprus, last reviewed <span id="checked"></span>. Everywhere else, and for extra places in Cyprus, results come live from the map and carry a “Live map” tag. Prices and opening times change, so confirm with the venue.</p>
+  <p>Live map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>.</p>
+  <p>To find places, your approximate location or the town you type is sent to OpenStreetMap's lookup services. Your saved places and budget stay on this device.</p>
+</footer>
+
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
